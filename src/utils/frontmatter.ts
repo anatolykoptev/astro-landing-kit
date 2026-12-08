@@ -1,3 +1,4 @@
+import { unified } from '@astrojs/markdown-remark';
 import getReadingTime from 'reading-time';
 import { toString } from 'mdast-util-to-string';
 import { visit } from 'unist-util-visit';
@@ -50,9 +51,15 @@ export const lazyImagesRehypePlugin: RehypePlugin = () => {
 };
 
 // Single source of truth for the kit's markdown plugin chain: consumed both by
-// astro.config.ts (`markdown.processor: unified(markdownPlugins)`) and by
-// src/utils/frontmatter.test.ts, which renders through the same pipeline.
+// astro.config.ts (`markdown.processor`) and by src/utils/frontmatter.test.ts,
+// both through the shared `markdownProcessor` below.
 export const markdownPlugins: UnifiedProcessorOptions = {
   remarkPlugins: [readingTimeRemarkPlugin],
   rehypePlugins: [responsiveTablesRehypePlugin, lazyImagesRehypePlugin],
 };
+
+// The one processor instance shared by astro.config.ts (`markdown.processor`)
+// and src/utils/frontmatter.test.ts, so the smoke test renders through the exact
+// pipeline the kit configures — dropping the plugins from the config is caught
+// by the test.
+export const markdownProcessor = unified(markdownPlugins);

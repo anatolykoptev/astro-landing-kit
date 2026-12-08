@@ -1,19 +1,24 @@
 import { describe, it, expect, beforeAll } from 'vitest';
-import { unified } from '@astrojs/markdown-remark';
+import { readFileSync } from 'node:fs';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
 import type { MarkdownRenderer } from '@astrojs/markdown-remark';
-import { markdownPlugins } from './frontmatter';
+import { markdownProcessor } from './frontmatter';
 
 // Why this test exists: CI never rendered any markdown — `astro build` compiles
 // this repo's own pages but nothing in the kit's test suite exercised the
 // markdown pipeline, so readingTimeRemarkPlugin, responsiveTablesRehypePlugin and
 // lazyImagesRehypePlugin had zero coverage while being the deprecated-config
 // surface migrated in issue #23. This fixture renders a fixed markdown string
-// through the REAL pipeline (`unified(markdownPlugins)` — the exact processor the
-// kit's astro.config.ts passes to `markdown.processor`, via its public
+// through the REAL pipeline (`markdownProcessor` — the exact processor instance
+// the kit's astro.config.ts passes to `markdown.processor`, via its public
 // `createRenderer()` API exported by @astrojs/markdown-remark 7.x) and asserts
-// each plugin's observable effect on the output.
+// each plugin's observable effect on the output. Assertion (d) pins the config's
+// use of that shared instance, since the processor is constructed in
+// frontmatter.ts and the config only references it.
 //
 // Mutation: removing lazyImagesRehypePlugin from markdownPlugins makes (c) fail by assertion.
+// Mutation: changing astro.config.ts to processor: unified() (dropping the kit plugins) makes this fail by assertion.
 
 const MARKDOWN_FIXTURE = `${'word '.repeat(300)}
 
@@ -30,7 +35,7 @@ describe('markdown pipeline — plugin smoke fixture (issue #23)', () => {
   let frontmatter: Record<string, unknown>;
 
   beforeAll(async () => {
-    renderer = await unified(markdownPlugins).createRenderer({});
+    renderer = await markdownProcessor.createRenderer({});
     const result = await renderer.render(MARKDOWN_FIXTURE);
     code = result.code;
     frontmatter = result.metadata.frontmatter;
@@ -48,5 +53,11 @@ describe('markdown pipeline — plugin smoke fixture (issue #23)', () => {
 
   it('(c) lazyImagesRehypePlugin adds loading="lazy" to images', () => {
     expect(code).toMatch(/<img[^>]*loading="lazy"/);
+  });
+
+  it('(d) astro.config.ts wires the shared markdownProcessor into markdown.processor', () => {
+    const configPath = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../../astro.config.ts');
+    const configText = readFileSync(configPath, 'utf8');
+    expect(configText).toMatch(/processor:\s*markdownProcessor/);
   });
 });

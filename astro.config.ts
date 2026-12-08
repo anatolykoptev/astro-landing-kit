@@ -14,8 +14,7 @@ import designMdIntegration from './src/design/integration';
 import serviceWorkerIntegration from './src/sw/integration';
 import robotsIntegration from './src/integration/robots';
 
-import { unified } from '@astrojs/markdown-remark';
-import { markdownPlugins } from './src/utils/frontmatter';
+import { markdownProcessor } from './src/utils/frontmatter';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 
@@ -82,7 +81,7 @@ export default defineConfig({
   },
 
   markdown: {
-    processor: unified(markdownPlugins),
+    processor: markdownProcessor,
   },
 
   vite: {

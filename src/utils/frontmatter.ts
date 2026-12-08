@@ -1,7 +1,7 @@
 import getReadingTime from 'reading-time';
 import { toString } from 'mdast-util-to-string';
 import { visit } from 'unist-util-visit';
-import type { RehypePlugin, RemarkPlugin } from '@astrojs/markdown-remark';
+import type { RehypePlugin, RemarkPlugin, UnifiedProcessorOptions } from '@astrojs/markdown-remark';
 
 export const readingTimeRemarkPlugin: RemarkPlugin = () => {
   return function (tree, file) {
@@ -47,4 +47,12 @@ export const lazyImagesRehypePlugin: RehypePlugin = () => {
       }
     });
   };
+};
+
+// Single source of truth for the kit's markdown plugin chain: consumed both by
+// astro.config.ts (`markdown.processor: unified(markdownPlugins)`) and by
+// src/utils/frontmatter.test.ts, which renders through the same pipeline.
+export const markdownPlugins: UnifiedProcessorOptions = {
+  remarkPlugins: [readingTimeRemarkPlugin],
+  rehypePlugins: [responsiveTablesRehypePlugin, lazyImagesRehypePlugin],
 };

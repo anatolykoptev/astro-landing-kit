@@ -14,7 +14,8 @@ import designMdIntegration from './src/design/integration';
 import serviceWorkerIntegration from './src/sw/integration';
 import robotsIntegration from './src/integration/robots';
 
-import { readingTimeRemarkPlugin, responsiveTablesRehypePlugin, lazyImagesRehypePlugin } from './src/utils/frontmatter';
+import { unified } from '@astrojs/markdown-remark';
+import { markdownPlugins } from './src/utils/frontmatter';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 
@@ -81,8 +82,7 @@ export default defineConfig({
   },
 
   markdown: {
-    remarkPlugins: [readingTimeRemarkPlugin],
-    rehypePlugins: [responsiveTablesRehypePlugin, lazyImagesRehypePlugin],
+    processor: unified(markdownPlugins),
   },
 
   vite: {

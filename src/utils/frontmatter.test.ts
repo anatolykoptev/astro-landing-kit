@@ -1,19 +1,19 @@
 import { describe, it, expect, beforeAll } from 'vitest';
-import { unified } from '@astrojs/markdown-remark';
 import type { MarkdownRenderer } from '@astrojs/markdown-remark';
-import { markdownPlugins } from './frontmatter';
+import astroConfig from '../../astro.config';
 
 // Why this test exists: CI never rendered any markdown — `astro build` compiles
 // this repo's own pages but nothing in the kit's test suite exercised the
 // markdown pipeline, so readingTimeRemarkPlugin, responsiveTablesRehypePlugin and
 // lazyImagesRehypePlugin had zero coverage while being the deprecated-config
 // surface migrated in issue #23. This fixture renders a fixed markdown string
-// through the REAL pipeline (`unified(markdownPlugins)` — the exact processor the
-// kit's astro.config.ts passes to `markdown.processor`, via its public
-// `createRenderer()` API exported by @astrojs/markdown-remark 7.x) and asserts
-// each plugin's observable effect on the output.
+// through the REAL pipeline — the `markdown.processor` the kit's own
+// astro.config.ts exports, via its public `createRenderer()` API from
+// @astrojs/markdown-remark 7.x — and asserts each plugin's observable effect on
+// the output, so a config that drops the kit plugins turns (a)-(c) red.
 //
 // Mutation: removing lazyImagesRehypePlugin from markdownPlugins makes (c) fail by assertion.
+// Mutation: changing astro.config.ts to processor: unified() (dropping the kit plugins) makes this fail by assertion.
 
 const MARKDOWN_FIXTURE = `${'word '.repeat(300)}
 
@@ -30,7 +30,9 @@ describe('markdown pipeline — plugin smoke fixture (issue #23)', () => {
   let frontmatter: Record<string, unknown>;
 
   beforeAll(async () => {
-    renderer = await unified(markdownPlugins).createRenderer({});
+    const processor = astroConfig.markdown?.processor;
+    if (!processor) throw new Error('astro.config.ts sets no markdown.processor');
+    renderer = await processor.createRenderer({});
     const result = await renderer.render(MARKDOWN_FIXTURE);
     code = result.code;
     frontmatter = result.metadata.frontmatter;
@@ -49,4 +51,5 @@ describe('markdown pipeline — plugin smoke fixture (issue #23)', () => {
   it('(c) lazyImagesRehypePlugin adds loading="lazy" to images', () => {
     expect(code).toMatch(/<img[^>]*loading="lazy"/);
   });
+
 });

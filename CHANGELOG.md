@@ -1,5 +1,22 @@
 # Changelog
 
+## [0.6.6](https://github.com/anatolykoptev/astro-landing-kit/compare/v0.6.5...v0.6.6) (2026-12-10)
+
+
+### Added
+
+* **favicons:** let a consumer supply its own icons ([#105](https://github.com/anatolykoptev/astro-landing-kit/issues/105)) ([225c538](https://github.com/anatolykoptev/astro-landing-kit/commit/225c538c97c4adc0073f06cf696e0cf8b8d60b99))
+
+
+### Changed
+
+* **markdown:** pass plugins through unified() and cover them with a render test ([#102](https://github.com/anatolykoptev/astro-landing-kit/issues/102)) ([0ac9fa9](https://github.com/anatolykoptev/astro-landing-kit/commit/0ac9fa9a2429e0da0c14362111b06921d5ad9d81))
+
+
+### Documentation
+
+* bring repository documents up to the repo-standards set ([#96](https://github.com/anatolykoptev/astro-landing-kit/issues/96)) ([3655317](https://github.com/anatolykoptev/astro-landing-kit/commit/36553172c85f7ac9cd8eefe63382c95eb588c253))
+
 ## [0.6.5](https://github.com/anatolykoptev/astro-landing-kit/compare/v0.6.4...v0.6.5) (2026-10-06)
 
 

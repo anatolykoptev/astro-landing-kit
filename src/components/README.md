@@ -22,6 +22,26 @@ import Favicons from 'astro-landing-kit/components/Favicons';
 <Favicons maskIconColor="#6366f1" />
 ```
 
+### Overriding the icon files
+
+Pass an `icons` object with your own imported assets. Any omitted key falls back to
+the kit's default file. `ico` is used as the href itself; `svg` and `appleTouch` are
+imported image assets whose `.src` becomes the href.
+
+```astro
+---
+import Layout from 'astro-landing-kit/layouts/Layout';
+import ico from './assets/favicon.ico';
+import svg from './assets/favicon.svg';
+import appleTouch from './assets/apple-touch-icon.png';
+---
+<Layout favicons={{ ico, svg, appleTouch }}>
+  ...
+</Layout>
+```
+
+When rendering `Favicons` directly, pass the same object as its `icons` prop.
+
 ## FontPreload
 
 Two usage modes:

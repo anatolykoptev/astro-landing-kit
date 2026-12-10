@@ -3,7 +3,27 @@ import favIcon from '~/assets/favicons/favicon.ico';
 import favIconSvg from '~/assets/favicons/favicon.svg';
 import appleTouchIcon from '~/assets/favicons/apple-touch-icon.png';
 
+export interface FaviconIcons {
+  /**
+   * Imported `.ico` asset (the import itself is the href). Default: the kit's favicon.ico.
+   */
+  ico?: string;
+  /**
+   * Imported `.svg` asset (its `.src` becomes the href). Default: the kit's favicon.svg.
+   */
+  svg?: { src: string };
+  /**
+   * Imported `.png` apple-touch-icon asset (its `.src` becomes the href). Default: the kit's apple-touch-icon.png.
+   */
+  appleTouch?: { src: string };
+}
+
 export interface Props {
+  /**
+   * Consumer-supplied icon files. Import your own assets and pass them here; any
+   * omitted key falls back to the kit's default file.
+   */
+  icons?: FaviconIcons;
   /**
    * Color for the Safari pinned-tab mask icon.
    * Pass a hex value to use your brand color, or pass null/undefined to omit the tag.
@@ -17,15 +37,19 @@ export interface Props {
   themeColor?: string | null;
 }
 
-const { maskIconColor = '#0d9488', themeColor = '#0d9488' } = Astro.props;
+const { icons = {}, maskIconColor = '#0d9488', themeColor = '#0d9488' } = Astro.props;
+
+const ico = icons.ico ?? favIcon;
+const svg = icons.svg ?? favIconSvg;
+const appleTouch = icons.appleTouch ?? appleTouchIcon;
 ---
 
-<link rel="shortcut icon" href={favIcon} />
-<link rel="icon" type="image/svg+xml" href={favIconSvg.src} />
+<link rel="shortcut icon" href={ico} />
+<link rel="icon" type="image/svg+xml" href={svg.src} />
 {maskIconColor != null && (
-  <link rel="mask-icon" href={favIconSvg.src} color={maskIconColor} />
+  <link rel="mask-icon" href={svg.src} color={maskIconColor} />
 )}
-<link rel="apple-touch-icon" sizes="180x180" href={appleTouchIcon.src} />
+<link rel="apple-touch-icon" sizes="180x180" href={appleTouch.src} />
 <link rel="manifest" href="/manifest.webmanifest" />
 {themeColor != null && <meta name="theme-color" content={themeColor} />}
 <meta name="apple-mobile-web-app-capable" content="yes" />

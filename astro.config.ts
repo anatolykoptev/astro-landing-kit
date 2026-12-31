@@ -20,7 +20,7 @@ const __dirname = path.dirname(fileURLToPath(import.meta.url));
 
 export default defineConfig({
   output: 'static',
-  site: 'https://kit.krolik.run',
+  site: 'https://kit.example.com',
   base: '/',
   trailingSlash: 'never',
 

@@ -5,7 +5,7 @@ import Metadata from './Metadata.astro';
 
 // Renders the real component, so a field that Metadata.astro or astro-seo drops fails here;
 // the toSeoProps tests alone cannot see that. The container has no `site`, so URLs resolve against
-// the kit config's SITE.site (https://kit.krolik.run).
+// the kit config's SITE.site (https://kit.example.com).
 const render = async (props: Record<string, unknown>) => {
   const container = await AstroContainer.create();
   return container.renderToString(Metadata, { props, request: new Request('https://example.com/post') });
@@ -20,13 +20,13 @@ describe('Metadata.astro (rendered)', () => {
   it('renders og:image:alt and twitter:image(:alt) from the image alt', async () => {
     const html = await render({ title: 'T', openGraph: { images: [image] } });
     expect(metas(html, 'property', 'og:image:alt')).toEqual(['A card']);
-    expect(metas(html, 'name', 'twitter:image')).toEqual(['https://kit.krolik.run/og.png']);
+    expect(metas(html, 'name', 'twitter:image')).toEqual(['https://kit.example.com/og.png']);
     expect(metas(html, 'name', 'twitter:image:alt')).toEqual(['A card']);
   });
 
   it('resolves an explicit twitter.image against the site and does not reuse the og alt for it', async () => {
     const html = await render({ title: 'T', openGraph: { images: [image] }, twitter: { image: '/tw.png' } });
-    expect(metas(html, 'name', 'twitter:image')).toEqual(['https://kit.krolik.run/tw.png']);
+    expect(metas(html, 'name', 'twitter:image')).toEqual(['https://kit.example.com/tw.png']);
     expect(metas(html, 'name', 'twitter:image:alt')).toEqual([]);
   });
 
@@ -41,7 +41,7 @@ describe('Metadata.astro (rendered)', () => {
       openGraph: { images: [image] },
       twitter: { image: '~/assets/images/does-not-exist.png', imageAlt: 'For the missing image' },
     });
-    expect(metas(html, 'name', 'twitter:image')).toEqual(['https://kit.krolik.run/og.png']);
+    expect(metas(html, 'name', 'twitter:image')).toEqual(['https://kit.example.com/og.png']);
     expect(metas(html, 'name', 'twitter:image:alt')).toEqual(['A card']);
   });
 
@@ -66,7 +66,7 @@ describe('Metadata.astro (rendered)', () => {
       openGraph: { images: [image] },
       links: [{ rel: 'alternate', type: 'application/rss+xml', title: 'Blog', href: '/rss.xml' }],
     });
-    expect(html).toContain('href="https://kit.krolik.run/rss.xml"');
+    expect(html).toContain('href="https://kit.example.com/rss.xml"');
     expect(html).toContain('type="application/rss+xml"');
   });
 

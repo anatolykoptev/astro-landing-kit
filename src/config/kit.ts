@@ -9,7 +9,7 @@ import { defineConfig } from './index';
 export const config = defineConfig({
   site: {
     name: 'astro-landing-kit',
-    site: 'https://kit.krolik.run',
+    site: 'https://kit.example.com',
     base: '/',
     trailingSlash: false,
   },
